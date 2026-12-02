@@ -28,25 +28,15 @@ type Params = {
   browserArgs: BrowserArgs;
 };
 
-// Not sure if we need this, but let's keep a secret escape hatch
-// CRA/react-dev-utils supported BROWSER/BROWSER_ARGS
-const BrowserEnv: BrowserName = process.env.DOCUSAURUS_BROWSER;
-const BrowserEnvArgs: string[] = process.env.DOCUSAURUS_BROWSER_ARGS
-  ? process.env.DOCUSAURUS_BROWSER_ARGS.split(' ')
-  : [];
-
-// If we're on OS X, the user hasn't specifically
-// requested a different browser, we can try opening
-// Chrome with AppleScript. This lets us reuse an
-// existing tab when possible instead of creating a new one.
+// On macOS, AppleScript tab reuse is only used when Chrome is explicitly selected.
+// An unset browser should be resolved by the system default opener.
 // Copied from https://github.com/facebook/create-react-app/blob/main/packages/react-dev-utils/openBrowser.js
 async function tryOpenWithAppleScript({
   url,
   browser,
 }: Params): Promise<boolean> {
   const shouldTryOpenChromiumWithAppleScript =
-    process.platform === 'darwin' &&
-    (typeof browser !== 'string' || browser === 'google chrome');
+    process.platform === 'darwin' && browser === 'google chrome';
 
   if (!shouldTryOpenChromiumWithAppleScript) {
     return false;
@@ -55,20 +45,15 @@ async function tryOpenWithAppleScript({
   if (shouldTryOpenChromiumWithAppleScript) {
     async function getBrowsersToTry(): Promise<string[]> {
       // Will use the first open browser found from list
-      const supportedChromiumBrowsers = [
+      const supportedChromeBrowsers = [
         'Google Chrome Canary',
         'Google Chrome Dev',
         'Google Chrome Beta',
         'Google Chrome',
-        'Microsoft Edge',
-        'Brave Browser',
-        'Vivaldi',
-        'Chromium',
-        'Arc',
       ];
 
       // Among all the supported browsers, retrieves to stdout the active ones
-      const command = `ps cax -o command | grep -E "^(${supportedChromiumBrowsers.join(
+      const command = `ps cax -o command | grep -E "^(${supportedChromeBrowsers.join(
         '|',
       )})$"`;
 
@@ -87,9 +72,7 @@ async function tryOpenWithAppleScript({
 
       // This preserves the initial browser order
       // We open Google Chrome Canary in priority over Google Chrome
-      return supportedChromiumBrowsers.filter((b) =>
-        activeBrowsers.includes(b),
-      );
+      return supportedChromeBrowsers.filter((b) => activeBrowsers.includes(b));
     }
 
     // Test this manually with:
@@ -171,9 +154,13 @@ async function startBrowserProcess(params: Params): Promise<boolean> {
  * Returns true if it opened a browser
  */
 export default async function openBrowser(url: string): Promise<boolean> {
+  // Not sure if we need this, but let's keep a secret escape hatch
+  // CRA/react-dev-utils supported BROWSER/BROWSER_ARGS
   return startBrowserProcess({
     url,
-    browser: BrowserEnv,
-    browserArgs: BrowserEnvArgs,
+    browser: process.env.DOCUSAURUS_BROWSER,
+    browserArgs: process.env.DOCUSAURUS_BROWSER_ARGS
+      ? process.env.DOCUSAURUS_BROWSER_ARGS.split(' ')
+      : [],
   });
 }

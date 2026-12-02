@@ -163,8 +163,6 @@ const config: KnipConfig = ({
     'packages/docusaurus-theme-classic': themePackageConfig({
       entry: ['src/nprogress.ts!', 'src/prism-include-languages.ts!'],
       ignoreDependencies: [
-        // Resolved with require.resolve(`infima/...`)
-        'infima',
         // Knip doesn't detect imports in "declare module" blocks
         '@docusaurus/mdx-loader',
         'utility-types',
@@ -205,7 +203,6 @@ const config: KnipConfig = ({
       ],
       ignoreDependencies: [
         // Plugins and themes referenced by short name in docusaurus.config.ts
-        '@docusaurus/plugin-pwa',
         '@docusaurus/plugin-rsdoctor',
         '@docusaurus/theme-mermaid',
         // Netlify build plugin, see netlify.toml
